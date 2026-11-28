@@ -5,6 +5,9 @@
   "description": "This is Takashi's portfolio.",
   "author": "Hideaki Takahashi <t.takashi0602@gmail.com> (https://github.com/takashi0602)",
   "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -25,7 +28,7 @@
     "@cloudflare/next-on-pages": "^1.13.12",
     "@eslint/compat": "^1.2.9",
     "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8.33.1",
