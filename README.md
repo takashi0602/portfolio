@@ -1,6 +1,10 @@
 # Takashi's portfolio
 
-[https://takashimelon.vercel.app/](https://takashimelon.vercel.app/)
+[https://takashimelon.com/](https://takashimelon.com/)
+
+## Requirements
+
+- Node.js 24 (see [`.node-version`](./.node-version))
 
 ## Setup
 
