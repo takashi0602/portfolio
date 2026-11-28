@@ -1,0 +1,16 @@
+name: Setup
+description: mise.toml のツール（Node.js など）を入れ、npm の依存関係をインストールする
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v5
+
+    - uses: actions/cache@v6
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+        restore-keys: npm-${{ runner.os }}-
+
+    - run: npm ci
+      shell: bash

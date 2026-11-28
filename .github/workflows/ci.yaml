@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # main への push（本番デプロイ）は途中でキャンセルしない
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - run: npm run check:eslint
+      - run: npm run check:prettier
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: out
+          path: out
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy-preview:
+    # フォークからの PR には Secrets が渡らないため、同じリポジトリの PR に限る
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PREVIEW_ALIAS: pr-${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Skip when Cloudflare secrets are not set
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN が未設定のため、プレビューのデプロイをスキップしました"
+
+      - uses: actions/checkout@v7
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: ./.github/actions/setup
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/download-artifact@v8
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          name: out
+          path: out
+
+      - name: Upload preview version
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler versions upload --preview-alias "$PREVIEW_ALIAS" --message "$PREVIEW_ALIAS ${HEAD_SHA::7}"
+
+      - name: Comment preview URL
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/github-script@v9
+        env:
+          PREVIEW_URL: https://${{ env.PREVIEW_ALIAS }}-portfolio.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev
+        with:
+          script: |
+            const marker = '<!-- cloudflare-preview -->';
+            const body = [
+              marker,
+              `**プレビュー:** ${process.env.PREVIEW_URL}`,
+              '',
+              `コミット: ${process.env.HEAD_SHA}`,
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+            const existing = comments.find(
+              (comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker),
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+  deploy-production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://takashimelon.com/
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: out
+          path: out
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy --message "main ${GITHUB_SHA::7}"
