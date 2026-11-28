@@ -62,6 +62,19 @@ $ npm run fix:prettier
 - ESLint（`--fix`）と Prettier（`--write`）。修正したファイルはステージし直します
 - `.github/workflows/` の変更に actionlint
 
+## Dependencies
+
+- npm パッケージと GitHub Actions は [Dependabot](./.github/dependabot.yml) が毎週月曜に更新 PR を作ります（minor / patch は 1 本にまとめます）。CI が通ったら手動でマージしてください。マージすると本番にデプロイされます。
+- Node.js と actionlint は mise で管理しているため、Dependabot の対象外です。必要に応じて手動で更新します。
+
+```bash
+# 新しいバージョンを確認する
+$ mise outdated --bump
+
+# mise.toml を最新版に書き換えてインストールする（例: node）
+$ mise upgrade --bump node
+```
+
 ## Deployment
 
 [`.github/workflows/ci.yaml`](./.github/workflows/ci.yaml) がデプロイまで行います。
