@@ -13,6 +13,7 @@
     "build": "next build",
     "preview": "next build && wrangler dev",
     "deploy": "next build && wrangler deploy",
+    "typecheck": "next typegen && tsc --noEmit",
     "check:eslint": "eslint --max-warnings 0 . --cache --cache-strategy content --cache-file=node_modules/.cache/eslint/.eslintcache",
     "check:prettier": "prettier --check . --ignore-path .gitignore --cache --cache-strategy content",
     "fix:eslint": "eslint --fix --max-warnings 0 . --cache --cache-strategy content --cache-file=node_modules/.cache/eslint/.eslintcache",
@@ -21,24 +22,22 @@
     "prepare": "husky install"
   },
   "dependencies": {
-    "next": "^15.5.29",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@eslint/compat": "^1.2.9",
-    "@eslint/eslintrc": "^3",
+    "@eslint/compat": "^2.1.1",
     "@types/node": "^24.19.4",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@typescript-eslint/eslint-plugin": "^8.33.1",
-    "eslint": "^9",
-    "eslint-config-next": "^15.5.29",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "eslint-config-prettier": "^10.1.5",
     "husky": "^9.1.7",
     "lint-staged": "^16.1.0",
     "prettier": "^3.5.3",
-    "typescript": "^5",
+    "typescript": "~5.9.3",
     "wrangler": "^4.169.0"
   }
 }
