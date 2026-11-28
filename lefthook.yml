@@ -1,0 +1,16 @@
+# Git フック（npm install 時に `lefthook install` で設定される）
+pre-commit:
+  jobs:
+    - name: eslint
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx}'
+      run: npx eslint --max-warnings 0 --no-warn-ignored --fix {staged_files}
+      stage_fixed: true
+
+    - name: prettier
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx,json,jsonc,css,md,yml,yaml}'
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: actionlint
+      glob: '.github/workflows/*.{yml,yaml}'
+      run: mise exec -- actionlint {staged_files}

@@ -10,7 +10,7 @@
 
 ## Requirements
 
-- [mise](https://mise.jdx.dev/)（Node.js のバージョンは [`mise.toml`](./mise.toml) で管理しています）
+- [mise](https://mise.jdx.dev/)（Node.js と actionlint のバージョンは [`mise.toml`](./mise.toml) で管理しています）
 
 ## Setup
 
@@ -18,6 +18,8 @@
 $ git clone https://github.com/takashi0602/portfolio.git
 
 $ cd portfolio
+
+$ mise trust
 
 $ mise install
 
@@ -51,9 +53,14 @@ $ npm run typecheck
 $ npm run fix:eslint
 
 $ npm run fix:prettier
-
-$ npm run lint-staged
 ```
+
+## Git hooks
+
+[lefthook](https://lefthook.dev/) を使っています。`npm install` 時に自動で設定され、コミット時にステージしたファイルへ次を実行します（設定は [`lefthook.yml`](./lefthook.yml)）。
+
+- ESLint（`--fix`）と Prettier（`--write`）。修正したファイルはステージし直します
+- `.github/workflows/` の変更に actionlint
 
 ## Deployment
 
