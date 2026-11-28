@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Node.js 24 (see [`.node-version`](./.node-version))
+- [mise](https://mise.jdx.dev/)（Node.js のバージョンは [`mise.toml`](./mise.toml) で管理しています）
 
 ## Setup
 
@@ -12,6 +12,8 @@
 $ git clone https://github.com/takashi0602/portfolio.git
 
 $ cd portfolio
+
+$ mise install
 
 $ npm install
 
