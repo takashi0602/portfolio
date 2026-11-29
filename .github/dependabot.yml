@@ -1,0 +1,59 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    # 公開直後の版（取り下げや侵害のリスクがある）を避ける
+    cooldown:
+      default-days: 3
+    # 先に書いたグループが優先される。メジャー更新は、一緒に上げる必要があるものをまとめる
+    groups:
+      nextjs-major:
+        patterns:
+          - next
+          - eslint-config-next
+        update-types:
+          - major
+      react-major:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+        update-types:
+          - major
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # eslint-plugin-react / import / jsx-a11y が ESLint 10 に対応したら外す
+      - dependency-name: eslint
+        versions: ['>=10']
+      # typescript-eslint が対応する範囲（<6.1.0）に合わせる。対応したら外す
+      - dependency-name: typescript
+        versions: ['>=6.1']
+      # mise.toml の Node.js（24 系）に合わせる。Node.js を上げるときに外す
+      - dependency-name: '@types/node'
+        versions: ['>=25']
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns:
+          - '*'
