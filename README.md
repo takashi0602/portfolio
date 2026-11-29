@@ -45,6 +45,9 @@ $ npm run check:eslint
 
 $ npm run check:prettier
 
+# Next.js のルート型を生成して型チェックする
+$ npm run typecheck
+
 $ npm run fix:eslint
 
 $ npm run fix:prettier
