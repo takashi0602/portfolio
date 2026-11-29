@@ -40,20 +40,17 @@ $ npm run build
 # ビルドして、Workers と同じ環境で http://localhost:8787 に配信する
 $ npm run preview
 
-# ビルドして、Cloudflare Workers に手動でデプロイする（通常は GitHub Actions が行う）
-$ npm run deploy
-
+# ESLint・Prettier・型チェック（CI と同じチェック。型チェックは Next.js のルート型を生成してから行う）
 $ npm run check:eslint
-
 $ npm run check:prettier
-
-# Next.js のルート型を生成して型チェックする
 $ npm run typecheck
 
+# ESLint・Prettier で自動修正する
 $ npm run fix:eslint
-
 $ npm run fix:prettier
 ```
+
+デプロイは GitHub Actions だけで行います（[Deployment](#deployment)）。
 
 ## Git hooks
 
@@ -66,6 +63,7 @@ $ npm run fix:prettier
 
 - npm パッケージと GitHub Actions は [Dependabot](./.github/dependabot.yml) が毎週月曜に更新 PR を作ります（minor / patch は 1 本にまとめます）。CI が通ったら手動でマージしてください。マージすると本番にデプロイされます。
 - Node.js と actionlint は mise で管理しているため、Dependabot の対象外です。必要に応じて手動で更新します。
+- `npm install` で `ERESOLVE overriding peer dependency` の警告が 3 件出ます。eslint-config-next は ESLint 10 に対応していますが、同梱の eslint-plugin-react / import / jsx-a11y が peerDependencies に ESLint 10 をまだ書いていないためで、動作には影響しません。
 
 ```bash
 # 新しいバージョンを確認する
