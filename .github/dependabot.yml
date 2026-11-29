@@ -11,7 +11,22 @@ updates:
     # 公開直後の版（取り下げや侵害のリスクがある）を避ける
     cooldown:
       default-days: 3
+    # 先に書いたグループが優先される。メジャー更新は、一緒に上げる必要があるものをまとめる
     groups:
+      nextjs-major:
+        patterns:
+          - next
+          - eslint-config-next
+        update-types:
+          - major
+      react-major:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+        update-types:
+          - major
       npm-minor-and-patch:
         update-types:
           - minor
