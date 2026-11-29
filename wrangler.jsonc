@@ -1,7 +1,12 @@
 {
-  "name": "my-app",
-  "compatibility_date": "2024-09-23",
-  "compatibility_flags": ["nodejs_compat"],
-  // ref. https://github.com/prettier/prettier/issues/15956
-  "pages_build_output_dir": ".vercel/output/static",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-11-27",
+  // routes（カスタムドメイン）を足すと workers_dev と preview_urls の既定値が false になるため、
+  // PR プレビュー（wrangler versions upload --preview-alias）用に明示的に有効にしておく
+  "preview_urls": true,
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
 }
