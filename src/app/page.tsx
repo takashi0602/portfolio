@@ -82,6 +82,23 @@ export default function Home() {
         </ul>
       </section>
       <section className={styles.section}>
+        <h2>コミュニティ活動</h2>
+        <ul>
+          <ListItem
+            isLink
+            text="UYUPUN"
+            href="https://uyupun.tech/"
+            position="Frontend Engineer / UX Designer"
+          >
+            <ul>
+              <ListItem isLink text="GitHub" href="https://github.com/uyupun" />
+              <ListItem isLink text="YouTube" href="https://www.youtube.com/@uyupun-radio" />
+              <ListItem isLink text="高田ゼミ" href="https://semi.uyupun.tech/" />
+            </ul>
+          </ListItem>
+        </ul>
+      </section>
+      <section className={styles.section}>
         <h2>リンク</h2>
         <ul>
           <ListItem isLink text="X" href="https://twitter.com/takashimelon" />

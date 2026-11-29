@@ -2,7 +2,8 @@
   display: block;
 }
 
-.employment-status {
+/* 雇用形態（employmentStatus）と肩書き（position） */
+.label {
   color: rgb(var(--color-gray));
   font-weight: 700;
   font-size: var(--size-sm);

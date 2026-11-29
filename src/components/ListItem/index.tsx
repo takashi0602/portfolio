@@ -8,6 +8,7 @@ type TextProps = {
   href?: undefined;
   period?: undefined;
   employmentStatus?: undefined;
+  position?: undefined;
   children?: React.ReactNode;
 };
 
@@ -17,12 +18,14 @@ type LinkProps = {
   href: string;
   period?: string;
   employmentStatus?: 'フルタイム' | 'パートタイム' | 'インターン';
+  // 職歴以外（コミュニティなど）での肩書き。employmentStatus と同じ見た目で表示する
+  position?: string;
   children?: React.ReactNode;
 };
 
 type Props = TextProps | LinkProps;
 
-const ListItem = ({ text, isLink, href, period, employmentStatus, children }: Props) => {
+const ListItem = ({ text, isLink, href, period, employmentStatus, position, children }: Props) => {
   if (isLink) {
     return (
       <li>
@@ -30,8 +33,9 @@ const ListItem = ({ text, isLink, href, period, employmentStatus, children }: Pr
           {text}
         </Link>
         {typeof employmentStatus === 'string' && (
-          <span className={styles['employment-status']}>{employmentStatus}</span>
+          <span className={styles.label}>{employmentStatus}</span>
         )}
+        {typeof position === 'string' && <span className={styles.label}>{position}</span>}
         {typeof period === 'string' && <span className={styles.period}>{period}</span>}
         {children !== undefined && children}
       </li>
