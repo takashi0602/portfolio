@@ -32,9 +32,6 @@ updates:
           - minor
           - patch
     ignore:
-      # eslint-plugin-react / import / jsx-a11y が ESLint 10 に対応したら外す
-      - dependency-name: eslint
-        versions: ['>=10']
       # typescript-eslint が対応する範囲（<6.1.0）に合わせる。対応したら外す
       - dependency-name: typescript
         versions: ['>=6.1']

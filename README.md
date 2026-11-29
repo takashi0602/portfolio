@@ -66,6 +66,7 @@ $ npm run fix:prettier
 
 - npm パッケージと GitHub Actions は [Dependabot](./.github/dependabot.yml) が毎週月曜に更新 PR を作ります（minor / patch は 1 本にまとめます）。CI が通ったら手動でマージしてください。マージすると本番にデプロイされます。
 - Node.js と actionlint は mise で管理しているため、Dependabot の対象外です。必要に応じて手動で更新します。
+- `npm install` で `ERESOLVE overriding peer dependency` の警告が 3 件出ます。eslint-config-next は ESLint 10 に対応していますが、同梱の eslint-plugin-react / import / jsx-a11y が peerDependencies に ESLint 10 をまだ書いていないためで、動作には影響しません。
 
 ```bash
 # 新しいバージョンを確認する
