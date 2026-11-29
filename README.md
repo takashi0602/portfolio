@@ -61,9 +61,8 @@ $ npm run lint-staged
 
 GitHub に次の設定が必要です。
 
-| 種類        | 名前                           | 内容                                                                                     |
-| ----------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| Secret      | `CLOUDFLARE_API_TOKEN`         | Cloudflare の API トークン（テンプレート「Edit Cloudflare Workers」）                    |
-| Secret      | `CLOUDFLARE_ACCOUNT_ID`        | Cloudflare のアカウント ID                                                               |
-| Variable    | `CLOUDFLARE_WORKERS_SUBDOMAIN` | `<サブドメイン>.workers.dev` の `<サブドメイン>` 部分（プレビュー URL の組み立てに使用） |
-| Environment | `production`                   | 本番デプロイ用。デプロイできるブランチを `main` に限定                                   |
+| 種類        | 名前                    | 内容                                                                  |
+| ----------- | ----------------------- | --------------------------------------------------------------------- |
+| Secret      | `CLOUDFLARE_API_TOKEN`  | Cloudflare の API トークン（テンプレート「Edit Cloudflare Workers」） |
+| Secret      | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID                                            |
+| Environment | `production`            | 本番デプロイ用。デプロイできるブランチを `main` に限定                |

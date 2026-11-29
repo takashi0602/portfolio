@@ -40,34 +40,46 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Secrets 自体はデプロイのステップにだけ渡す（npm の install スクリプトや他の Action から読めないようにする）
+      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
       PREVIEW_ALIAS: pr-${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Skip when Cloudflare secrets are not set
-        if: env.CLOUDFLARE_API_TOKEN == ''
+        if: env.HAS_CLOUDFLARE_TOKEN != 'true'
         run: echo "::notice::CLOUDFLARE_API_TOKEN が未設定のため、プレビューのデプロイをスキップしました"
 
       - uses: actions/checkout@v7
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
       - uses: ./.github/actions/setup
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
       - uses: actions/download-artifact@v8
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
         with:
           name: out
           path: out
 
       - name: Upload preview version
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx wrangler versions upload --preview-alias "$PREVIEW_ALIAS" --message "$PREVIEW_ALIAS ${HEAD_SHA::7}"
+        id: upload
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
+        run: |
+          npx wrangler versions upload --preview-alias "$PREVIEW_ALIAS" --message "$PREVIEW_ALIAS ${HEAD_SHA::7}"
+          url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)
+          if [ -z "$url" ]; then
+            echo "::error::プレビュー URL を取得できませんでした。wrangler.jsonc の preview_urls を確認してください"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE_TOKEN == 'true'
         uses: actions/github-script@v9
         env:
-          PREVIEW_URL: https://${{ env.PREVIEW_ALIAS }}-portfolio.${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev
+          PREVIEW_URL: ${{ steps.upload.outputs.url }}
         with:
           script: |
             const marker = '<!-- cloudflare-preview -->';
@@ -103,9 +115,6 @@ jobs:
     concurrency:
       group: production
       cancel-in-progress: false
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -115,4 +124,7 @@ jobs:
           path: out
 
       - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy --message "main ${GITHUB_SHA::7}"
