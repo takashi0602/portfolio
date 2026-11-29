@@ -82,10 +82,12 @@ $ mise upgrade --bump node
 - **Pull Request**：lint・フォーマット・ビルドのチェック後、`wrangler versions upload --preview-alias pr-<番号>` でプレビューを発行し、URL を PR にコメントします。
 - **main への push**：チェック後、`wrangler deploy` で本番（https://takashimelon.com/）にデプロイします。
 
+カスタムドメイン（takashimelon.com）は [`wrangler.jsonc`](./wrangler.jsonc) の `routes` で管理しています。本番の workers.dev は無効で、PR プレビュー用の Preview URL だけを有効にしています。
+
 GitHub に次の設定が必要です。
 
-| 種類        | 名前                    | 内容                                                                  |
-| ----------- | ----------------------- | --------------------------------------------------------------------- |
-| Secret      | `CLOUDFLARE_API_TOKEN`  | Cloudflare の API トークン（テンプレート「Edit Cloudflare Workers」） |
-| Secret      | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID                                            |
-| Environment | `production`            | 本番デプロイ用。デプロイできるブランチを `main` に限定                |
+| 種類        | 名前                    | 内容                                                                                                                   |
+| ----------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Secret      | `CLOUDFLARE_API_TOKEN`  | Cloudflare の API トークン（テンプレート「Edit Cloudflare Workers」。対象はこのアカウントとゾーン `takashimelon.com`） |
+| Secret      | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID                                                                                             |
+| Environment | `production`            | 本番デプロイ用。デプロイできるブランチを `main` に限定                                                                 |

@@ -2,7 +2,11 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "portfolio",
   "compatibility_date": "2026-11-27",
-  // routes（カスタムドメイン）を足すと workers_dev と preview_urls の既定値が false になるため、
+  // 本番は takashimelon.com だけで配信する（DNS レコードと証明書は Cloudflare が自動で管理する）
+  "routes": [{ "pattern": "takashimelon.com", "custom_domain": true }],
+  // 本番の workers.dev（portfolio.<サブドメイン>.workers.dev）は使わない
+  "workers_dev": false,
+  // routes があると preview_urls の既定値も false になるため、
   // PR プレビュー（wrangler versions upload --preview-alias）用に明示的に有効にしておく
   "preview_urls": true,
   "assets": {
