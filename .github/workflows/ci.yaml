@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
+      - run: actionlint
       - run: npm run check:eslint
       - run: npm run check:prettier
       - run: npm run typecheck
