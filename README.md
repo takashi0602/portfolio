@@ -40,20 +40,17 @@ $ npm run build
 # ビルドして、Workers と同じ環境で http://localhost:8787 に配信する
 $ npm run preview
 
-# ビルドして、Cloudflare Workers に手動でデプロイする（通常は GitHub Actions が行う）
-$ npm run deploy
-
+# ESLint・Prettier・型チェック（CI と同じチェック。型チェックは Next.js のルート型を生成してから行う）
 $ npm run check:eslint
-
 $ npm run check:prettier
-
-# Next.js のルート型を生成して型チェックする
 $ npm run typecheck
 
+# ESLint・Prettier で自動修正する
 $ npm run fix:eslint
-
 $ npm run fix:prettier
 ```
+
+デプロイは GitHub Actions だけで行います（[Deployment](#deployment)）。
 
 ## Git hooks
 
